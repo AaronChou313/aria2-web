@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d0c">
+  <meta name="description" content="AriaDeck — 一个简洁、自托管的 aria2 下载控制台">
+  <title>AriaDeck · aria2 下载控制台</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-logo" viewBox="0 0 32 32">
+      <path d="M7 8.5h5.1L16 5l3.9 3.5H25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16 9v12.2M10.8 16.2 16 21.4l5.2-5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M8 25h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 6.4v11.2L18 12 8.5 6.4Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.2 13.6a7.7 7.7 0 0 0 0-3.2l1.7-1.3-1.7-3-2 .9a7.6 7.6 0 0 0-2.8-1.6L14.1 3H9.9l-.3 2.4a7.6 7.6 0 0 0-2.8 1.6l-2-.9-1.7 3 1.7 1.3a7.7 7.7 0 0 0 0 3.2l-1.7 1.3 1.7 3 2-.9a7.6 7.6 0 0 0 2.8 1.6l.3 2.4h4.2l.3-2.4a7.6 7.6 0 0 0 2.8-1.6l2 .9 1.7-3-1.7-1.3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.4 9A8 8 0 1 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19.7 4.6V9h-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.8h6V7m-8.6 0 .8 12.2h9.6L17.6 7M10 10.5v5.4m4-5.4v5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.8a4.2 4.2 0 0 0 6 0l2.4-2.5a4.3 4.3 0 1 0-6.1-6.1l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14 10.2a4.2 4.2 0 0 0-6 0l-2.4 2.5a4.3 4.3 0 1 0 6.1 6.1l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M6 4v7.2a6 6 0 0 0 12 0V4h-3.5v7.2a2.5 2.5 0 0 1-5 0V4H6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 8h3.5M14.5 8H18" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-torrent" viewBox="0 0 24 24"><path d="M12 20V9m0 0 4 4m-4-4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 15.5v2A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5v-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M7 4.5h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 20H3L12 4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v4.6m0 2.4v.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.8 7.5h6l2-2h8.4v13H3.8v-11Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 8.5v-2A1.5 1.5 0 0 0 14 5H6a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6 16h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 14.5h17M16.5 17.3h.2M13.5 17.3h.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5 7 7m10 10 1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16.8v-5a5.5 5.5 0 0 1 11 0v5l1.2 1.7H5.3l1.2-1.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 20.5h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15m0 0 5.5-5.5M12 19l-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5m0 0 5.5 5.5M12 5 6.5 10.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 16.5v2A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.8 12h16.4M12 3.8c2.2 2.3 3.3 5.1 3.3 8.2S14.2 17.9 12 20.2C9.8 17.9 8.7 15.1 8.7 12s1.1-5.9 3.3-8.2Z" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  </svg>
+
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="AriaDeck 首页">
+        <span class="brand-mark"><svg><use href="#i-logo"></use></svg></span>
+        <span class="brand-copy"><strong>AriaDeck</strong><small>ARIA2 CONSOLE</small></span>
+      </a>
+
+      <div class="connection" id="connection">
+        <span class="status-dot"></span>
+        <span id="connectionText">正在连接</span>
+        <span class="connection-meta" id="connectionMeta"></span>
+      </div>
+
+      <nav class="nav" aria-label="任务筛选">
+        <button class="nav-item is-active" data-filter="all">
+          <svg class="nav-icon"><use href="#i-list"></use></svg><span>全部任务</span><span class="nav-count" data-count="all">0</span>
+        </button>
+        <button class="nav-item" data-filter="downloading">
+          <span class="nav-orb orb-active"></span><span>正在下载</span><span class="nav-count" data-count="downloading">0</span>
+        </button>
+        <button class="nav-item" data-filter="waiting">
+          <span class="nav-orb orb-waiting"></span><span>排队中</span><span class="nav-count" data-count="waiting">0</span>
+        </button>
+        <button class="nav-item" data-filter="paused">
+          <span class="nav-orb orb-paused"></span><span>已暂停</span><span class="nav-count" data-count="paused">0</span>
+        </button>
+        <button class="nav-item" data-filter="complete">
+          <span class="nav-orb orb-complete"></span><span>已完成</span><span class="nav-count" data-count="complete">0</span>
+        </button>
+        <button class="nav-item" data-filter="error">
+          <span class="nav-orb orb-error"></span><span>失败</span><span class="nav-count" data-count="error">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <section class="disk-card" aria-label="磁盘空间">
+        <div class="disk-head"><span><svg class="inline-icon"><use href="#i-drive"></use></svg> 下载磁盘</span><strong id="diskFree">—</strong></div>
+        <div class="disk-bar"><span id="diskBar"></span></div>
+        <div class="disk-foot"><span id="diskPct">—</span><span id="diskTotal">—</span></div>
+      </section>
+
+      <div class="sidebar-actions">
+        <button class="ghost-btn" id="themeBtn" type="button">
+          <svg class="inline-icon" id="themeIcon"><use href="#i-sun"></use></svg><span id="themeLabel">浅色模式</span>
+        </button>
+        <button class="ghost-btn" id="settingsBtn" type="button">
+          <svg class="inline-icon"><use href="#i-settings"></use></svg><span>设置</span>
+        </button>
+      </div>
+      <div class="sidebar-foot"><span id="aria2Version">aria2</span><span class="foot-dot"></span><span id="localizeAddress">局域网</span></div>
+    </aside>
+
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="打开菜单">
+          <svg><use href="#i-menu"></use></svg>
+        </button>
+        <div class="heading">
+          <p class="eyebrow">DOWNLOAD CONTROL</p>
+          <h1 id="pageTitle">全部任务</h1>
+        </div>
+        <div class="top-actions">
+          <div class="speed-readout" title="全局下载速度">
+            <svg class="speed-icon"><use href="#i-arrow-down"></use></svg><strong id="globalDown">0 B/s</strong>
+          </div>
+          <div class="speed-readout is-up" title="全局上传速度">
+            <svg class="speed-icon"><use href="#i-arrow-up"></use></svg><strong id="globalUp">0 B/s</strong>
+          </div>
+          <button class="icon-btn" id="pauseAllBtn" type="button" title="全部暂停" aria-label="全部暂停">
+            <svg><use href="#i-pause"></use></svg>
+          </button>
+          <button class="primary-btn add-btn" id="addBtn" type="button">
+            <svg><use href="#i-plus"></use></svg><span>新建下载</span><kbd>N</kbd>
+          </button>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="下载概况">
+        <article class="stat-card">
+          <div class="stat-top"><span>正在下载</span><span class="stat-signal is-live"></span></div>
+          <strong id="statActive">0</strong>
+          <p id="statActiveSub">等待添加任务</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>排队中</span><span class="stat-signal is-waiting"></span></div>
+          <strong id="statWaiting">0</strong>
+          <p id="statWaitingSub">队列空闲</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>已完成</span><span class="stat-signal is-done"></span></div>
+          <strong id="statComplete">0</strong>
+          <p id="statCompleteSub">本次会话</p>
+        </article>
+        <article class="stat-card stat-card-wide">
+          <div class="stat-top"><span>实时吞吐</span><span class="stat-live-label">LIVE</span></div>
+          <div class="throughput"><strong id="statThroughput">0 B/s</strong><span id="statThroughputSub">↓ 0 · ↑ 0</span></div>
+          <div class="sparkline" id="sparkline" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+      </section>
+
+      <section class="content">
+        <div class="toolbar">
+          <label class="search">
+            <svg><use href="#i-search"></use></svg>
+            <input id="searchInput" type="search" placeholder="搜索任务、GID 或链接…" autocomplete="off" spellcheck="false">
+            <kbd>/</kbd>
+          </label>
+          <div class="toolbar-actions">
+            <button class="text-btn" id="clearDoneBtn" type="button">清除记录</button>
+            <button class="icon-btn small" id="refreshBtn" type="button" title="立即刷新" aria-label="立即刷新">
+              <svg><use href="#i-refresh"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="banner" id="engineBanner" hidden>
+          <svg><use href="#i-alert"></use></svg>
+          <div><strong>下载引擎暂时离线</strong><span id="engineBannerText">AriaDeck 正在尝试恢复连接…</span></div>
+        </div>
+
+        <div class="list-head" id="listHead">
+          <span>任务</span><span>速度 / 状态</span><span>操作</span>
+        </div>
+        <div class="task-list" id="taskList" aria-live="polite"></div>
+
+        <div class="loading-state" id="loadingState">
+          <span class="loader-ring"></span>
+          <p>正在读取下载队列…</p>
+        </div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-visual" aria-hidden="true">
+            <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+            <span class="empty-icon"><svg><use href="#i-arrow-down"></use></svg></span>
+          </div>
+          <p class="eyebrow">READY WHEN YOU ARE</p>
+          <h2 id="emptyTitle">下载队列空空如也</h2>
+          <p id="emptyText">粘贴一个链接、磁力链接，或拖入种子文件开始下载。</p>
+          <button class="primary-btn" id="emptyAddBtn" type="button"><svg><use href="#i-plus"></use></svg><span>添加第一个任务</span></button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-layer" id="addModal" hidden>
+    <div class="modal-backdrop" data-close="addModal"></div>
+    <section class="modal add-panel" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+      <header class="modal-head">
+        <div><p class="eyebrow">NEW TRANSFER</p><h2 id="addTitle">新建下载</h2></div>
+        <button class="icon-btn" type="button" data-close="addModal" aria-label="关闭"><svg><use href="#i-x"></use></svg></button>
+      </header>
+
+      <div class="segmented" role="tablist" aria-label="下载方式">
+        <button class="segment is-active" type="button" data-add-tab="url" role="tab" aria-selected="true"><svg><use href="#i-link"></use></svg>链接</button>
+        <button class="segment" type="button" data-add-tab="magnet" role="tab" aria-selected="false"><svg><use href="#i-magnet"></use></svg>磁力</button>
+        <button class="segment" type="button" data-add-tab="torrent" role="tab" aria-selected="false"><svg><use href="#i-torrent"></use></svg>种子文件</button>
+      </div>
+
+      <form id="addForm" novalidate>
+        <div class="tab-pane" data-pane="url">
+          <label class="field">
+            <span class="field-label">下载链接</span>
+            <textarea id="urlInput" rows="5" placeholder="https://example.com/file.zip&#10;https://example.com/another.iso" spellcheck="false"></textarea>
+            <small class="field-hint">支持 HTTP / HTTPS / FTP / SFTP，每行一个任务</small>
+          </label>
+        </div>
+        <div class="tab-pane" data-pane="magnet" hidden>
+          <label class="field">
+            <span class="field-label">磁力链接</span>
+            <textarea id="magnetInput" rows="5" placeholder="magnet:?xt=urn:btih:…&#10;粘贴多个磁力链接，每行一个" spellcheck="false"></textarea>
+            <small class="field-hint">aria2 会先获取种子元数据，再开始下载</small>
+          </label>
+        </div>
+        <div class="tab-pane" data-pane="torrent" hidden>
+          <label class="drop-zone" id="dropZone">
+            <input type="file" id="torrentInput" accept=".torrent,application/x-bittorrent" hidden>
+            <span class="drop-icon"><svg><use href="#i-upload"></use></svg></span>
+            <strong>拖入 .torrent 文件</strong>
+            <span>或者点击选择文件</span>
+            <em id="torrentFileName"></em>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field-label">保存到</span>
+          <span class="input-wrap"><svg><use href="#i-folder"></use></svg><input id="dirInput" type="text" autocomplete="off" spellcheck="false"></span>
+        </label>
+
+        <label class="field" id="filenameField">
+          <span class="field-label">文件名 <em>可选</em></span>
+          <input id="filenameInput" type="text" placeholder="留空则沿用服务器返回的文件名" autocomplete="off" spellcheck="false">
+        </label>
+
+        <details class="advanced">
+          <summary><span>高级选项</span><small>连接数、单任务限速、请求头</small><svg><use href="#i-chevron"></use></svg></summary>
+          <div class="advanced-body">
+            <div class="two-col">
+              <label class="field">
+                <span class="field-label">分片连接数</span>
+                <input id="splitInput" type="number" min="1" max="16" value="8" inputmode="numeric">
+              </label>
+              <label class="field">
+                <span class="field-label">单服务器连接数</span>
+                <input id="maxConnInput" type="number" min="1" max="16" value="8" inputmode="numeric">
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label">单任务限速</span>
+              <input id="limitInput" type="text" placeholder="0 表示不限速，例如 5M" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field">
+              <span class="field-label">自定义请求头</span>
+              <textarea id="headerInput" rows="2" placeholder="Referer: https://example.com&#10;Cookie: key=value" spellcheck="false"></textarea>
+            </label>
+          </div>
+        </details>
+
+        <footer class="modal-footer">
+          <span class="submit-hint" id="submitHint">文件会保存到默认下载目录</span>
+          <div class="footer-buttons">
+            <button class="ghost-btn" type="button" data-close="addModal">取消</button>
+            <button class="primary-btn" type="submit" id="submitAdd">开始下载</button>
+          </div>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <div class="drawer-layer" id="detailDrawer" hidden>
+    <div class="modal-backdrop" data-close="detailDrawer"></div>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="drawer-grip"></div>
+      <header class="drawer-head">
+        <span class="detail-kind" id="detailKind"><svg><use href="#i-link"></use></svg></span>
+        <span class="eyebrow" id="detailEyebrow">TASK DETAIL</span>
+        <button class="icon-btn" type="button" data-close="detailDrawer" aria-label="关闭"><svg><use href="#i-x"></use></svg></button>
+      </header>
+      <div class="drawer-body" id="detailContent"></div>
+    </aside>
+  </div>
+
+  <div class="modal-layer" id="settingsModal" hidden>
+    <div class="modal-backdrop" data-close="settingsModal"></div>
+    <section class="modal settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <header class="modal-head">
+        <div><p class="eyebrow">PREFERENCES</p><h2 id="settingsTitle">设置</h2></div>
+        <button class="icon-btn" type="button" data-close="settingsModal" aria-label="关闭"><svg><use href="#i-x"></use></svg></button>
+      </header>
+      <form id="settingsForm">
+        <div class="settings-scroll">
+          <section class="settings-section">
+            <div class="section-title"><span>下载引擎</span><small id="engineVersion">aria2</small></div>
+            <label class="field">
+              <span class="field-label">默认下载目录</span>
+              <span class="input-wrap"><svg><use href="#i-folder"></use></svg><input id="setDir" type="text" autocomplete="off" spellcheck="false"></span>
+              <small class="field-hint">修改后仅影响新任务，已有任务保持原路径</small>
+            </label>
+            <div class="two-col">
+              <label class="field">
+                <span class="field-label">最大并发任务</span>
+                <input id="setConcurrent" type="number" min="1" max="50" inputmode="numeric">
+              </label>
+              <label class="field">
+                <span class="field-label">做种时间（分钟）</span>
+                <input id="setSeedTime" type="number" min="0" max="10080" inputmode="numeric">
+              </label>
+            </div>
+            <div class="two-col">
+              <label class="field">
+                <span class="field-label">全局下载限速</span>
+                <input id="setDownloadLimit" type="text" placeholder="0 不限速，例如 10M" autocomplete="off" spellcheck="false">
+              </label>
+              <label class="field">
+                <span class="field-label">全局上传限速</span>
+                <input id="setUploadLimit" type="text" placeholder="0 不限速" autocomplete="off" spellcheck="false">
+              </label>
+            </div>
+            <div class="two-col">
+              <label class="field">
+                <span class="field-label">默认分片连接数</span>
+                <input id="setSplit" type="number" min="1" max="16" inputmode="numeric">
+              </label>
+              <label class="field">
+                <span class="field-label">单服务器连接数</span>
+                <input id="setMaxConn" type="number" min="1" max="16" inputmode="numeric">
+              </label>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="section-title"><span>体验</span><small>仅保存在此浏览器</small></div>
+            <label class="pref-row">
+              <span><strong>完成通知</strong><small>任务完成时发送浏览器通知</small></span>
+              <input type="checkbox" class="switch" id="setNotifications">
+            </label>
+            <label class="pref-row">
+              <span><strong>浅色模式</strong><small>切换界面明暗外观</small></span>
+              <input type="checkbox" class="switch" id="setLight">
+            </label>
+          </section>
+
+          <section class="settings-section">
+            <div class="section-title"><span>访问地址</span><small>局域网 / 组网</small></div>
+            <div class="url-list" id="urlList"></div>
+            <p class="settings-note" id="authNote"></p>
+          </section>
+        </div>
+        <footer class="modal-footer">
+          <span class="submit-hint">设置会立即应用到 aria2</span>
+          <div class="footer-buttons">
+            <button class="ghost-btn" type="button" data-close="settingsModal">取消</button>
+            <button class="primary-btn" type="submit" id="saveSettings">保存设置</button>
+          </div>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-layer" id="confirmModal" hidden>
+    <div class="modal-backdrop" data-close="confirmModal"></div>
+    <section class="modal confirm-panel" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+      <span class="confirm-icon" id="confirmIcon"><svg><use href="#i-alert"></use></svg></span>
+      <h2 id="confirmTitle">确认操作</h2>
+      <p id="confirmText"></p>
+      <footer class="modal-footer confirm-footer">
+        <button class="ghost-btn" type="button" id="confirmCancel">取消</button>
+        <button class="danger-btn" type="button" id="confirmOk">确认</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <template id="taskTemplate">
+    <article class="task" tabindex="0">
+      <div class="task-icon"><svg><use href="#i-link"></use></svg></div>
+      <div class="task-body">
+        <div class="task-title-row">
+          <h3 class="task-name"></h3>
+          <span class="task-badge"></span>
+        </div>
+        <div class="progress-line">
+          <div class="progress-track"><span class="progress-fill"></span></div>
+          <span class="progress-pct"></span>
+        </div>
+        <div class="task-meta">
+          <span class="meta-size"></span>
+          <span class="meta-dir"></span>
+          <span class="meta-extra"></span>
+        </div>
+      </div>
+      <div class="task-speed">
+        <strong></strong>
+        <span></span>
+      </div>
+      <div class="task-actions"></div>
+    </article>
+  </template>
+</body>
+</html>

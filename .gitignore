@@ -1,0 +1,11 @@
+data/
+node_modules/
+.env
+.DS_Store
+*.log
+*.aria2
+
+# Local runtime data & secrets
+*.db
+*.sqlite
+*.sqlite3

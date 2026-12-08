@@ -1,0 +1,16 @@
+{
+  "name": "ariadeck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A clean, self-hosted web console for aria2",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "service:install": "bash scripts/install-service.sh",
+    "service:uninstall": "bash scripts/uninstall-service.sh"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}
